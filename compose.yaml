@@ -1,0 +1,26 @@
+# AudioMuse-AI all-in-one, for Dockhand (or any Docker Compose host).
+services:
+  audiomuse:
+    # Not published to a registry: Compose builds it on the target host.
+    image: audiomuse-aio:latest
+    build:
+      context: https://github.com/Poag/audiomuse-aio.git#main
+      args:
+        AUDIOMUSE_TAG: ${AUDIOMUSE_TAG:-3.9.0}
+    pull_policy: build
+    container_name: audiomuse
+    restart: unless-stopped
+    stop_grace_period: 120s
+    shm_size: 256m
+    network_mode: bridge
+    ports:
+      - "${AUDIOMUSE_PORT:-8000}:8000"
+    environment:
+      TZ: ${TZ:-Europe/London}
+      # Blank: generated on first boot and stored in /config/secrets.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    volumes:
+      - ${AUDIOMUSE_CONFIG:-/mnt/docker/sys/DockerConf/audiomuse}:/config
+    labels:
+      net.unraid.docker.webui: "http://[IP]:[PORT:8000]/"
+      net.unraid.docker.icon: "https://raw.githubusercontent.com/NeptuneHub/AudioMuse-AI/main/screenshot/audiomuseai.png"

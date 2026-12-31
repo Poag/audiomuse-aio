@@ -31,7 +31,9 @@ The build fails on purpose if upstream has added, removed or changed a supervise
 
 Unraid: use the template [`audiomuse-aio.xml`](https://github.com/Poag/docker-xml/blob/claude/confident-tesla-lj8tby/templates/audiomuse-aio.xml) (not yet on `main` there; copy it from the branch to `/boot/config/plugins/dockerMan/templates-user/my-audiomuse.xml`, then Docker, Add Container).
 
-Anywhere else:
+Dockhand or Docker Compose: deploy [`compose.yaml`](compose.yaml). It builds the image on the host from this repository's `main` branch, so no separate build step is needed. In Dockhand, paste it into a new stack or add a Git stack with compose path `compose.yaml`. Optional variables: `AUDIOMUSE_PORT` (8000), `AUDIOMUSE_CONFIG` (`/mnt/docker/sys/DockerConf/audiomuse`), `AUDIOMUSE_TAG` (3.9.0), `TZ`, `POSTGRES_PASSWORD`.
+
+Plain Docker:
 
 ```bash
 docker run -d --name audiomuse -p 8000:8000 -v /mnt/docker/sys/DockerConf/audiomuse:/config -e TZ=Europe/London --restart unless-stopped --stop-timeout 120 --shm-size 256m audiomuse-aio:latest
