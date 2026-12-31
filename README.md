@@ -56,6 +56,20 @@ Then open `http://<host>:8000` and follow the Setup Wizard.
 
 The data directory is initialised only when `/config/postgres` is missing or empty. The container refuses to start if it holds anything other than a PostgreSQL 15 cluster.
 
+## Navidrome plugin
+
+On the host that runs Navidrome, with `ND_PLUGINS_ENABLED=true` and `ND_AGENTS=audiomuseai,...` already set on its container:
+
+```bash
+curl -fsSLo /tmp/install-navidrome-plugin.sh https://raw.githubusercontent.com/Poag/audiomuse-aio/main/scripts/install-navidrome-plugin.sh
+```
+
+```bash
+AUDIOMUSE_URL=http://<audiomuse-host>:8000 bash /tmp/install-navidrome-plugin.sh
+```
+
+It asks for the AudioMuse-AI API token, installs plugin v12, enables it and restarts Navidrome. Set `NAVIDROME_CONTAINER` if the container is not called `navidrome`.
+
 ## Stopping
 
 `docker stop` stops the app processes first, then PostgreSQL with a fast shutdown. In testing it took about 2 seconds, including during an analysis job, and the next start logged no crash recovery. The interrupted job resumed by itself.
