@@ -7,9 +7,13 @@
 - Downloaded audio goes to `/app/temp_audio` (mount it elsewhere if you like).
 - Same CPU requirement as upstream (x86_64 with AVX2, or arm64).
 
+## Image
+
+GitHub Actions publishes `ghcr.io/poag/audiomuse-aio` (x86_64) on every push to `main` that changes more than documentation: `latest`, plus the upstream version (`3.9.0`).
+
 ## Build
 
-On the Docker host (the Unraid terminal is fine):
+To build it yourself instead:
 
 ```bash
 git clone https://github.com/Poag/audiomuse-aio.git
@@ -31,12 +35,12 @@ The build fails on purpose if upstream has added, removed or changed a supervise
 
 Unraid: use the template [`audiomuse-aio.xml`](https://github.com/Poag/docker-xml/blob/claude/confident-tesla-lj8tby/templates/audiomuse-aio.xml) (not yet on `main` there; copy it from the branch to `/boot/config/plugins/dockerMan/templates-user/my-audiomuse.xml`, then Docker, Add Container).
 
-Dockhand or Docker Compose: deploy [`compose.yaml`](compose.yaml). It builds the image on the host from this repository's `main` branch, so no separate build step is needed. In Dockhand, paste it into a new stack or add a Git stack with compose path `compose.yaml`. Optional variables: `AUDIOMUSE_PORT` (8000), `AUDIOMUSE_CONFIG` (`/mnt/docker/sys/DockerConf/audiomuse`), `AUDIOMUSE_TAG` (3.9.0), `TZ`, `POSTGRES_PASSWORD`.
+Dockhand or Docker Compose: deploy [`compose.yaml`](compose.yaml). In Dockhand, paste it into a new stack or add a Git stack with compose path `compose.yaml`. Optional variables: `AUDIOMUSE_PORT` (8000), `AUDIOMUSE_CONFIG` (`/mnt/docker/sys/DockerConf/audiomuse`), `AUDIOMUSE_IMAGE_TAG` (`latest`), `TZ`, `POSTGRES_PASSWORD`.
 
 Plain Docker:
 
 ```bash
-docker run -d --name audiomuse -p 8000:8000 -v /mnt/docker/sys/DockerConf/audiomuse:/config -e TZ=Europe/London --restart unless-stopped --stop-timeout 120 --shm-size 256m audiomuse-aio:latest
+docker run -d --name audiomuse -p 8000:8000 -v /mnt/docker/sys/DockerConf/audiomuse:/config -e TZ=Europe/London --restart unless-stopped --stop-timeout 120 --shm-size 256m ghcr.io/poag/audiomuse-aio:latest
 ```
 
 Then open `http://<host>:8000` and follow the Setup Wizard.
@@ -60,19 +64,9 @@ Allow more on a busy library: the app processes stop one after another with up t
 
 ## Upgrade
 
-```bash
-cd audiomuse-aio && git pull
-```
+Back up first. To move to a newer AudioMuse-AI, change `ARG AUDIOMUSE_TAG` in the `Dockerfile` and push to `main`; the workflow publishes a new `latest`. Then update the container: Unraid, Docker, Check for Updates; Dockhand or Compose, pull and redeploy.
 
-```bash
-docker build --pull --build-arg AUDIOMUSE_TAG=<new version> -t audiomuse-aio:latest .
-```
-
-```bash
-docker stop audiomuse && docker rm audiomuse
-```
-
-Then start it again (Unraid: Docker, Add Container, pick the `my-audiomuse` template). Back up first. A rebuild also picks up PostgreSQL 15 minor releases. A PostgreSQL major upgrade is not handled: this image only runs 15.
+A rebuild also picks up PostgreSQL 15 minor releases. A PostgreSQL major upgrade is not handled: this image only runs 15.
 
 ## Backup
 

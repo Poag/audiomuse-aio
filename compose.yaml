@@ -1,13 +1,7 @@
 # AudioMuse-AI all-in-one, for Dockhand (or any Docker Compose host).
 services:
   audiomuse:
-    # Not published to a registry: Compose builds it on the target host.
-    image: audiomuse-aio:latest
-    build:
-      context: https://github.com/Poag/audiomuse-aio.git#main
-      args:
-        AUDIOMUSE_TAG: ${AUDIOMUSE_TAG:-3.9.0}
-    pull_policy: build
+    image: ghcr.io/poag/audiomuse-aio:${AUDIOMUSE_IMAGE_TAG:-latest}
     container_name: audiomuse
     restart: unless-stopped
     stop_grace_period: 120s
