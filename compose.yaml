@@ -13,6 +13,8 @@ services:
       TZ: ${TZ:-Europe/London}
       # Blank: generated on first boot and stored in /config/secrets.
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      # Albums analysed at once. Each worker loads its own copy of the models.
+      AIO_DEFAULT_WORKERS: ${AIO_DEFAULT_WORKERS:-1}
     volumes:
       - ${AUDIOMUSE_CONFIG:-/mnt/docker/sys/DockerConf/audiomuse}:/config
     labels:

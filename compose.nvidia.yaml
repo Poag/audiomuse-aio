@@ -1,0 +1,27 @@
+# AudioMuse-AI all-in-one with an Nvidia GPU. Needs the Nvidia container
+# runtime (Unraid: the Nvidia Driver plugin) and driver 580 or newer.
+services:
+  audiomuse:
+    image: ghcr.io/poag/audiomuse-aio:${AUDIOMUSE_IMAGE_TAG:-latest-nvidia}
+    runtime: nvidia
+    container_name: audiomuse
+    restart: unless-stopped
+    stop_grace_period: 120s
+    shm_size: 256m
+    network_mode: bridge
+    ports:
+      - "${AUDIOMUSE_PORT:-8000}:8000"
+    environment:
+      TZ: ${TZ:-Europe/London}
+      # Blank: generated on first boot and stored in /config/secrets.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-all}
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+      USE_GPU_CLUSTERING: ${USE_GPU_CLUSTERING:-true}
+      # Albums analysed at once. Each worker loads its own copy of the models.
+      AIO_DEFAULT_WORKERS: ${AIO_DEFAULT_WORKERS:-1}
+    volumes:
+      - ${AUDIOMUSE_CONFIG:-/mnt/docker/sys/DockerConf/audiomuse}:/config
+    labels:
+      net.unraid.docker.webui: "http://[IP]:[PORT:8000]/"
+      net.unraid.docker.icon: "https://raw.githubusercontent.com/NeptuneHub/AudioMuse-AI/main/screenshot/audiomuseai.png"

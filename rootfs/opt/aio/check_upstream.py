@@ -10,7 +10,7 @@ def programs(path):
     parser = configparser.RawConfigParser(inline_comment_prefixes=(';',))
     with open(path) as handle:
         parser.read_file(handle)
-    return {s: parser[s]['command'] for s in parser.sections() if s.startswith('program:')}
+    return {s: parser[s]['command'].removeprefix('/opt/aio/workers.sh ') for s in parser.sections() if s.startswith('program:')}
 
 
 upstream = programs(sys.argv[1])

@@ -3,7 +3,7 @@ name: Docker
 on:
   push:
     branches: ["main"]
-    paths-ignore: ["**.md", "LICENSE", "compose.yaml"]
+    paths-ignore: ["**.md", "LICENSE", "compose.yaml", "compose.nvidia.yaml", "scripts/**"]
     tags: ["v*.*.*"]
   pull_request:
     branches: ["main"]
@@ -15,6 +15,11 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Upstream's image tag suffix: "" is CPU only, "-nvidia" adds CUDA.
+        suffix: ["", "-nvidia"]
     permissions:
       contents: read
       packages: write
@@ -22,6 +27,10 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      # The CUDA image does not fit in the runner's free space otherwise.
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup
 
       - name: Read the upstream version from the Dockerfile
         id: upstream
@@ -44,6 +53,9 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.IMAGE_NAME }}
+          flavor: |
+            latest=false
+            suffix=${{ matrix.suffix }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=raw,value=${{ steps.upstream.outputs.version }},enable={{is_default_branch}}
@@ -57,6 +69,7 @@ jobs:
         with:
           context: .
           platforms: linux/amd64
+          build-args: AUDIOMUSE_TAG=${{ steps.upstream.outputs.version }}${{ matrix.suffix }}
           provenance: false
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}

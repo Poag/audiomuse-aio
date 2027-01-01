@@ -53,6 +53,7 @@ Then open `http://<host>:8000` and follow the Setup Wizard.
 | `POSTGRES_PORT` | `5432` | Internal only; change it only with host networking. |
 | `TEMP_DIR` | `/app/temp_audio` | `web/` and `worker/` are created inside. |
 | `TZ` | `UTC` | |
+| `AIO_DEFAULT_WORKERS` | `1` | Albums analysed at once (1 to 16). Each worker loads its own models, so memory use grows with it. |
 
 The data directory is initialised only when `/config/postgres` is missing or empty. The container refuses to start if it holds anything other than a PostgreSQL 15 cluster.
 
@@ -69,6 +70,10 @@ AUDIOMUSE_URL=http://<audiomuse-host>:8000 bash /tmp/install-navidrome-plugin.sh
 ```
 
 It asks for the AudioMuse-AI API token, installs plugin v12, enables it and restarts Navidrome. Set `NAVIDROME_CONTAINER` if the container is not called `navidrome`.
+
+## Nvidia GPU
+
+Use the `latest-nvidia` image (also `3.9.0-nvidia`) with [`compose.nvidia.yaml`](compose.nvidia.yaml). It needs the Nvidia container runtime, driver 580 or newer and a Turing or newer card; upstream suggests 8 GB of video memory. On Unraid without Compose: set the repository to `ghcr.io/poag/audiomuse-aio:latest-nvidia`, add `--runtime=nvidia` to Extra Parameters and add the variables `NVIDIA_VISIBLE_DEVICES=all`, `NVIDIA_DRIVER_CAPABILITIES=compute,utility` and `USE_GPU_CLUSTERING=true`. It is the same database and `/config`, so you can switch an existing install.
 
 ## Stopping
 
